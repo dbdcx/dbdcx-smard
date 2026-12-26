@@ -32,8 +32,8 @@ SELECT * FROM smard_series('solar', resolution => 'day', start => '2026-01-01') 
 | `filter` | varchar | required | name of the series (from smard_filters), e.g. solar, load or price_germany_luxembourg, or its number at SMARD |
 | `region` | varchar | DE | `DE`, `AT`, `LU`, `DE-LU`, `DE-AT-LU`, or a control area: `50Hertz`, `Amprion`, `TenneT`, `TransnetBW`, `APG`, `Creos` |
 | `resolution` | varchar | hour | `quarterhour`, `hour`, `day`, `week`, `month` or `year` |
-| `start` | varchar |  | ISO 8601 date or time, UTC if it has no offset. The default is everything, but for hours and quarter hours the last 5 files, about a month |
-| `end` | varchar |  | ISO 8601 date or time, which is not included |
+| `start` | timestamp with time zone |  | first time, e.g. 2026-01-01. The default is everything, but for hours and quarter hours the last 5 files, about a month |
+| `end` | timestamp with time zone |  | end, which is not included |
 
 | Column | Type | |
 | --- | --- | --- |

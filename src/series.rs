@@ -6,6 +6,8 @@ use std::sync::Arc;
 use dbdcx::Error;
 use dbdcx::arrow_array::RecordBatch;
 use dbdcx::arrow_array::builder::{Float64Builder, TimestampMicrosecondBuilder};
+use dbdcx::arrow_array::cast::AsArray;
+use dbdcx::arrow_array::types::TimestampMicrosecondType;
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_schema::{DataType, Field, Schema, TimeUnit};
 use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, Unit, Work, Worker};
@@ -16,7 +18,6 @@ use serde_json::json;
 
 use crate::filters::FILTERS;
 use crate::http::{self, log};
-use crate::time;
 
 const URL: &str = "https://www.smard.de/app/chart_data";
 const REGIONS: &[&str] = &[
@@ -68,11 +69,14 @@ fn filter(value: &str) -> Result<i64, Error> {
     })
 }
 
-fn time_argument(name: &str, value: Option<String>) -> Result<Option<i64>, Error> {
-    let Some(value) = value else { return Ok(None) };
-    let time = time::timestamp(&value);
-    let time = time.ok_or_else(|| Error::new(format!("{name} must be an ISO 8601 date or time, not '{value}'")))?;
-    Ok(Some(time))
+/// Microseconds since 1970; None if it is NULL.
+fn time(call: &Metadata, position: usize) -> Result<Option<i64>, Error> {
+    let argument = call.constant_argument(position)?;
+    Ok(argument
+        .as_primitive::<TimestampMicrosecondType>()
+        .iter()
+        .next()
+        .flatten())
 }
 
 fn arguments(call: &Metadata) -> Result<Arguments, Error> {
@@ -82,8 +86,8 @@ fn arguments(call: &Metadata) -> Result<Arguments, Error> {
         filter: filter(&call.string_argument(0)?)?,
         region: one_of("region", region.as_deref().unwrap_or("DE"), REGIONS)?,
         resolution: one_of("resolution", resolution.as_deref().unwrap_or("hour"), RESOLUTIONS)?,
-        start: time_argument("start", call.optional_string_argument(3)?)?,
-        end: time_argument("end", call.optional_string_argument(4)?)?,
+        start: time(call, 3)?,
+        end: time(call, 4)?,
     })
 }
 
@@ -96,9 +100,9 @@ fn schema() -> Schema {
 }
 
 impl Function for ReadSeries {
-    /// The columns are known, so planning needs no requests.
-    async fn describe_call(call: &Metadata, _: &HostContext) -> Result<Description, Error> {
-        arguments(call)?;
+    /// The columns are known, so planning needs no requests, and no arguments: SQL can compute them later, e.g.
+    /// `now()` or an array.
+    async fn describe_call(_: &Metadata, _: &HostContext) -> Result<Description, Error> {
         Ok(Description {
             progress: Unit::Rows,
             ..Description::from_schema(&schema())?

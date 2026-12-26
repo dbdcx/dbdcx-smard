@@ -1,11 +1,11 @@
 //! The functions through `dbdcx-driver`, which answers their requests with a series that the tests make.
 
 use std::cell::RefCell;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use dbdcx::arrow_array::cast::AsArray;
-use dbdcx::arrow_array::types::{Float64Type, Int64Type, TimestampMicrosecondType};
-use dbdcx::arrow_array::{Array, RecordBatch};
+use dbdcx::arrow_array::types::{ArrowTimestampType, Float64Type, Int64Type, TimestampMicrosecondType};
+use dbdcx::arrow_array::{Array, RecordBatch, TimestampMicrosecondArray};
 use dbdcx::arrow_schema::DataType;
 use dbdcx_driver::{Argument, Call, Extension, Host, HttpRequest, HttpResponse, Kind, Output, Result};
 
@@ -47,6 +47,14 @@ fn respond(status: u16, body: impl Into<Vec<u8>>) -> HttpResponse {
 
 fn text(text: &str) -> Argument {
     Argument::Text(text.into())
+}
+
+/// A time in UTC.
+fn time(text: &str) -> Argument {
+    let time = TimestampMicrosecondType::from_naive_datetime(text.parse().unwrap(), None);
+    Argument::Constant(Arc::new(
+        TimestampMicrosecondArray::from(vec![time]).with_timezone("Utc"),
+    ))
 }
 
 fn run(function: &str, arguments: impl Into<Vec<Argument>>, host: &dyn Host) -> Result<Output> {
@@ -134,8 +142,8 @@ fn reads_only_the_files_of_a_range() {
         text("4068"),
         text("de"),
         Argument::Null,
-        text("1970-01-02T02:00:00+01:00"),
-        text("1970-01-03T01:00:00Z"),
+        time("1970-01-02T01:00:00"),
+        time("1970-01-03T01:00:00"),
     ];
     let output = run("smard_series", arguments, &source).unwrap();
     // 1970-01-02 01:00 and 1970-01-03 00:00
@@ -155,10 +163,6 @@ fn wrong_arguments_fail_without_requests() {
         (
             vec![text("solar"), Argument::Null, text("minute")],
             "resolution must be one of quarterhour, hour, day, week, month, year, not 'minute'",
-        ),
-        (
-            vec![text("solar"), Argument::Null, Argument::Null, text("May")],
-            "start must be an ISO 8601 date or time, not 'May'",
         ),
     ] {
         assert_eq!(error("smard_series", arguments, &source), message);

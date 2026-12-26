@@ -23,10 +23,10 @@ functions:
         type: varchar
         optional: true
       - name: start
-        type: varchar
+        type: timestamptz
         optional: true
       - name: end
-        type: varchar
+        type: timestamptz
         optional: true
 
   - name: smard_filters

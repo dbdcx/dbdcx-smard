@@ -3,7 +3,6 @@
 mod filters;
 mod http;
 mod series;
-mod time;
 
 dbdcx::export! {
     table "smard_series" => series::ReadSeries,
