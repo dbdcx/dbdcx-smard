@@ -185,7 +185,7 @@ async fn read(call: &Buffer, worker: &mut Worker) -> Result<Vec<u8>, Error> {
         let output = RecordBatch::try_new(schema.clone(), vec![times, Arc::new(values.finish())])
             .map_err(|e| Error::new(e.to_string()))?;
         if output.num_rows() > 0 {
-            worker.emit_rows(&output).await?;
+            worker.yield_rows(&output).await?;
             worker.progress(output.num_rows() as u64);
             rows += output.num_rows();
         }

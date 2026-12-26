@@ -110,7 +110,7 @@ async fn list(_: &Buffer, worker: &mut Worker) -> Result<Vec<u8>, Error> {
         texts(unit),
     ];
     let rows = RecordBatch::try_new(Arc::new(schema()), columns).map_err(|e| Error::new(e.to_string()))?;
-    worker.emit_rows(&rows).await?;
+    worker.yield_rows(&rows).await?;
     Ok(Vec::new())
 }
 
