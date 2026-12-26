@@ -16,18 +16,29 @@ functions:
     parameters:
       - name: filter
         type: varchar
+        description: >
+          The name of the series, from smard_filters, e.g. solar, load or price_germany_luxembourg, or its number at
+          SMARD.
       - name: region
         type: varchar
         optional: true
+        description: >
+          DE, AT, LU, DE-LU or DE-AT-LU, or a control area: 50Hertz, Amprion, TenneT, TransnetBW, APG or Creos.
+          Without it, DE.
       - name: resolution
         type: varchar
         optional: true
+        description: quarterhour, hour, day, week, month or year. Without it, hour.
       - name: start
         type: timestamptz
         optional: true
+        description: >
+          The first time, e.g. 2026-01-01. Without it, everything, but of hours and quarter hours about the last
+          month.
       - name: end
         type: timestamptz
         optional: true
+        description: The end, which is not included. Without it, up to the newest.
 
   - name: smard_filters
     kind: table
