@@ -3,7 +3,7 @@ title: "SMARD: German Electricity Market"
 description: >
   The generation, consumption and prices of electricity in Germany and its neighbours since 2015, from SMARD of the
   Bundesnetzagentur.
-version: 0.0.3
+version: 0.0.4
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
