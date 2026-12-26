@@ -1,0 +1,53 @@
+name: smard
+title: "SMARD: German Electricity Market"
+description: >
+  The generation, consumption and prices of electricity in Germany and its neighbours since 2015, from SMARD of the
+  Bundesnetzagentur.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: smard_series
+    kind: table
+    description: "The values of a series of the electricity market."
+    parameters:
+      - name: filter
+        type: varchar
+      - name: region
+        type: varchar
+        optional: true
+      - name: resolution
+        type: varchar
+        optional: true
+      - name: start
+        type: varchar
+        optional: true
+      - name: end
+        type: varchar
+        optional: true
+
+  - name: smard_filters
+    kind: table
+    description: "The series of the electricity market."
+    parameters: []
+
+examples:
+  - title: "The values of a series of the electricity market"
+    description: The first 10 rows.
+    function: smard_series
+    statements:
+      - |
+        SELECT *
+        FROM smard_series('solar', resolution => 'day', start => '2026-01-01')
+        LIMIT 10
+  - title: "The series of the electricity market"
+    description: The first 10 rows.
+    function: smard_filters
+    statements:
+      - |
+        SELECT *
+        FROM smard_filters()
+        LIMIT 10
