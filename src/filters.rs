@@ -6,7 +6,7 @@ use dbdcx::Error;
 use dbdcx::arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray};
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_schema::{DataType, Field, Schema};
-use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, TableWork, Worker};
+use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, Work, Worker};
 
 pub struct Filter {
     /// SMARD has no names for programs, so these are ours
@@ -80,7 +80,7 @@ impl Function for ListFilters {
     }
 
     async fn run(call: &Metadata, cx: &mut RunContext) -> Result<(), Error> {
-        cx.yield_work(TableWork::new(list).constant_state(call.bytes()).produces_output())
+        cx.yield_work(Work::new(list).constant_state(call.bytes()).produces_output())
             .await?;
         Ok(())
     }

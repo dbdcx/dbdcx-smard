@@ -8,7 +8,7 @@ use dbdcx::arrow_array::RecordBatch;
 use dbdcx::arrow_array::builder::{Float64Builder, TimestampMicrosecondBuilder};
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_schema::{DataType, Field, Schema, TimeUnit};
-use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, TableWork, Unit, Worker};
+use dbdcx::functions::{Description, Function, HostContext, Metadata, RunContext, Unit, Work, Worker};
 use dbdcx::runtime::logging::Level;
 use futures::{StreamExt, stream};
 use serde::Deserialize;
@@ -106,7 +106,7 @@ impl Function for ReadSeries {
     }
 
     async fn run(call: &Metadata, cx: &mut RunContext) -> Result<(), Error> {
-        cx.yield_work(TableWork::new(read).constant_state(call.bytes()).produces_output())
+        cx.yield_work(Work::new(read).constant_state(call.bytes()).produces_output())
             .await?;
         Ok(())
     }
